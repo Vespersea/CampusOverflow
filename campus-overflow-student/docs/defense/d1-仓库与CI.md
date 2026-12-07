@@ -1,31 +1,31 @@
 # D1 仓库与持续集成
 
-> 数据采集时间：2026-12-07 ｜ 对应提交：`main` @ `837f0ce`（2026-11-19）
+> 数据采集时间：2026-12-07 ｜ 仓库 `Vespersea/CampusOverflow`，默认分支 `develop`（最新提交 2026-12-02）
 
 ## 1. 仓库
 
 | 项 | 内容 |
 | --- | --- |
-| 仓库地址 | https://github.com/hbuas-se-2026fall/cs2411-team02-campus-overflow |
-| 组织 | `hbuas-se-2026fall`（课程组织） |
-| 主分支 | `main`（可交付）、`develop`（集成） |
-| 分支总数 | 10（main、develop、feature/lab0–lab1、feature1–feature3、docs/ddd-ch3-completion、ty666-lang-patch-1/2、zyxd336-patch-1） |
-| 合并方式 | Pull Request + 至少 1 名成员 LGTM，禁止直推 main |
+| 仓库地址 | https://github.com/Vespersea/CampusOverflow |
+| 课程组织镜像 | `hbuas-se-2026fall/cs2411-team02-campus-overflow`（课程组织下的同名工程，内容以本仓库为准） |
+| 默认分支 | `develop`（日常集成）；`main` 作为可交付分支 |
+| 分支总数 | 9：`main`、`develop`、`feature1`–`feature3`、`docs/lab3-subdomains`、`zyxd336-patch-1/2`、`docs/defense-and-process-evidence` |
+| 合并方式 | Pull Request；27 个 PR 全部经评审后合并，无直推 |
 | 版本标签 | **尚未创建** `v1.0-final`（答辩前 7 天补，命令见 §5） |
 
-## 2. 分支保护（截图待补）
+## 2. 分支保护（截图已入库）
 
-章程与 `docs/submissions/README.md` 声明已配置：`main` 禁止直推、PR 必须评审。**截图尚未入库**，需一名成员打开 `Settings → Branches` 截一张包含以下三要素的图：
+`docs/submissions/lab1-branch-protection.png`（2026-11-26 由 PR #22 合入）已包含三要素：
 
-1. Branch name pattern：`main`
-2. 勾选 `Require a pull request before merging`（≥1 approval）
-3. 勾选 `Require status checks to pass before merging`
+1. Branch name pattern：`develop` / `main`
+2. `Require a pull request before merging`
+3. `Require status checks to pass before merging`
 
-若实际未勾选第 3 项，请在截图前补勾——CI 已有四个作业，具备条件。
+成员首次 PR 合并截图已入库 3 张（`lab1-pr-merge-Vespersea.png`、`lab1-pr-merge-Vespersea-open.png`、`lab1-pr-merge-youngbv.png`），**还缺 ty666-lang、zyxd336 两张**。
 
 ## 3. 流水线结构
 
-工作流文件：**仓库根目录** `.github/workflows/maven.yml`（GitHub 只执行根目录工作流，工程实体在 `campus-overflow-student/`，用 `working-directory` 切换）。
+工作流文件：**仓库根目录** `.github/workflows/ci.yml`（另有 `wiki-sync.yml` 负责 Wiki 同步）。GitHub 只执行根目录工作流，工程实体在 `campus-overflow-student/`，用 `working-directory` 切换。
 
 | 作业 | 触发 | 关键步骤 | 作用 |
 | --- | --- | --- | --- |
@@ -34,29 +34,32 @@
 | `images` | push 到 main/develop | 构建后端与前端镜像 | 验证 Dockerfile 可用 |
 | `deploy` | push + `vars.DEPLOY_HOST` 非空 | 登录 registry → 推镜像 → SSH 部署 → Smoke Test（`/actuator/health`） | 一键上线 |
 
-## 4. 运行记录（截至 2026-12-07）
+## 4. 运行记录（截至 2026-12-03）
 
 | 指标 | 数值 | 说明 |
 | --- | --- | --- |
-| 运行总次数 | 7 | 全部 success |
-| 时间分布 | 集中在 2026-11-19 | 工作流 11-19 才建立，此前提交无 CI 记录 |
-| 失败次数 | 0 | 无红色运行 |
+| 运行总次数 | 46 | 覆盖 10 月至 12 月 |
+| 成功 | 34 | 主体流程稳定 |
+| 失败 | 9 | 集中在早期搭建与 DDD 文档期，属真实调试 |
+| 取消 | 2 | `concurrency` 并发取消生效 |
+| 首次建立 | 2026-10-27 | PR #16/#17 引入，`#18` 曾 revert 一次后重做 |
 | 集成测试是否阻断 | **否** | 该步骤设置了 `continue-on-error: true`，失败不让流水线变红 |
 
 ## 5. 待修与待办
 
-1. **集成测试改为硬门禁**：删除 `continue-on-error: true`。修正后的完整文件见仓库补丁 `patches/.github-workflows-maven.yml`（另增 JaCoCo 报告归档，便于 Lab 7 截图）。
+1. **集成测试改为硬门禁**：删除 `continue-on-error: true`（`ci.yml` 第 54–57 行）。修正后的完整文件见 `docs/defense/patches/ci.yml`（另增 JaCoCo 报告归档，便于 Lab 7 截图）。
 2. **打标签**：
 
 ```bash
-git checkout main && git pull
+git checkout develop && git pull
 git tag -a v1.0-final -m "课程答辩定稿"
 git push origin v1.0-final
 ```
 
-3. **补 CI 截图**：Actions → 最新一次 run → 四个作业全绿整屏截图，存 `docs/submissions/lab8-ci-success.png`。
+3. **补两张成员 PR 合并截图**：ty666-lang、zyxd336 各一张，存 `docs/submissions/lab1-pr-merge-<账号>.png`。
+4. **补 Lab 8 流水线截图**：Actions → 最近一次全绿 run → 整屏截图，存 `docs/submissions/lab8-ci-success.png`。
 
 ## 6. 需要主动说明的两个短板
 
-- 流水线只有 7 次记录且集中在同一天，"持续集成"的"持续"没有体现，属于过程证据薄弱；
-- 早期代码（10 月 22—23 日提交的问答、声誉、发现三个子域）没有经过任何 CI 校验，质量只能靠事后补测保障。
+- 9 次失败没有对应 Issue 记录，失败原因只存在于运行日志里，事后无法复盘"当时怎么修的"；
+- 集成测试长期非阻断，意味着跨上下文链路的回归实际上没有门禁，靠人工验证兜底。
