@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 团队协作规范
+    url: https://github.com/hbuas-se-2026fall/cs2411-team02-campus-overflow/blob/main/CONTRIBUTING.md
+    about: 分支、提交、PR 与 DoD 约定，提问前先看这里
