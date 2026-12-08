@@ -145,6 +145,16 @@ button.link {
   gap: 4px;
   color: var(--muted);
 }
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+}
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 .qlist {
   list-style: none;
@@ -253,6 +263,11 @@ article h1 {
   display: flex;
   gap: 8px;
   margin-top: 8px;
+}
+button.danger {
+  color: #c0392b;
+  border-color: #c0392b;
+  background: #fff;
 }
 .comments {
   border-top: 1px solid var(--line);
@@ -496,5 +511,8 @@ article h1 {
 }
 .delta-down {
   color: var(--danger);
+  font-weight: 600;
+}
+.notification-unread {
   font-weight: 600;
 }
