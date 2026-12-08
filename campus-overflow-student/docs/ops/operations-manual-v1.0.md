@@ -11,7 +11,7 @@
       SPA 路由 fallback  try_files → index.html                  ▼        ▼
                                                           MySQL 8.0.39  Redis 7
       Prometheus (:9090) ── 抓取 /actuator/prometheus ◀── backend
-      Grafana (:3000) ──▶ Prometheus 数据源 ──▶ 告警规则(p95>500ms、5xx>1%)
+      Grafana (:3000) ──▶ Prometheus 数据源 ──▶ 告警规则(P95>300ms、5xx 速率>0.1/s)
 ```
 
 - 容器编排：`deploy/docker-compose.yml`（服务：mysql、redis、backend、web；observability profile 追加 prometheus、grafana）。
@@ -84,11 +84,10 @@ docker compose exec mysql mysql -uroot -p campus_overflow -e \
   3. `co_outbox_backlog` / `co_outbox_dead_letters`（发件箱积压与死信）
   4. `co_reputation_mismatches`（声誉对账不一致数）
   5. `jvm_memory_used_bytes`（JVM 内存）
-- 告警规则（Prometheus，`deploy/prometheus.yml` 配套）：
-  - `histogram_quantile(0.95, ...) > 0.5`（p95 > 500ms）
-  - `rate(5xx)[5m] / rate(all)[5m] > 0.01`（5xx 错误率 > 1%）
-  - `co_outbox_dead_letters > 0`（死信即告警）
-- 登录 Grafana（:3000，admin/环境变量密码），Dashboard 导入课程模板后确认面板有数据。
+- 告警规则：文件 `deploy/prometheus-alert-rules.yml`，由 `prometheus.yml` 的 `rule_files` 加载，分两组：
+  - 领域规则：`co_outbox_dead_letters > 0`（死信即 critical）；`co_outbox_backlog > 100` 持续 5m；`co_reputation_mismatches > 0`（FF-8 不变式被破坏）；详情页 P95 `> 0.3s` 持续 5m（QS-01）
+  - 运行规则：`up{job="campus-overflow"} == 0` 持续 2m；5xx 速率 `> 0.1/s` 持续 5m；JVM 堆使用率 `> 85%` 持续 10m
+- Grafana：数据源与面板由 provisioning 自动加载（`deploy/grafana/provisioning/`、`deploy/grafana/dashboards/campus-overflow.json`）；启动后登录 `:3000`（admin/环境变量密码），在 `CampusOverflow` 文件夹查看 8 个面板（发件箱积压、死信、声誉不一致、后端存活、QPS、详情页 P95、5xx 速率、JVM 堆内存），无需手动导入模板。
 
 ## 7. 备份与恢复
 

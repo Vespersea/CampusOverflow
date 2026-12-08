@@ -1,0 +1,69 @@
+# CampusOverflow 告警规则（Lab 8 要求"至少一条告警规则"）
+# 由 prometheus.yml 的 rule_files 引用，容器内路径 /etc/prometheus/prometheus-alert-rules.yml
+groups:
+  - name: campus-overflow-domain
+    rules:
+      - alert: OutboxDeadLettersPresent
+        expr: co_outbox_dead_letters > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "发件箱出现死信事件"
+          description: "co_outbox_dead_letters={{ $value }}，死信事件需人工介入重放或排查。"
+
+      - alert: OutboxBacklogHigh
+        expr: co_outbox_backlog > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "发件箱积压超过 100"
+          description: "co_outbox_backlog={{ $value }}，已持续 5 分钟，检查消费者是否停摆。"
+
+      - alert: ReputationMismatchDetected
+        expr: co_reputation_mismatches > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "声誉对账不一致（不变式 FF-8 被破坏）"
+          description: "co_reputation_mismatches={{ $value }}，该指标应恒为 0。"
+
+      - alert: QuestionDetailSlowP95
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri="/api/v1/questions/{questionId}"}[5m])) by (le)) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "问题详情页 P95 超过 300ms（QS-01 性能指标未达标）"
+          description: "当前 P95={{ $value }}s，性能要求 ≤ 0.3s。"
+
+  - name: campus-overflow-runtime
+    rules:
+      - alert: BackendDown
+        expr: up{job="campus-overflow"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "后端实例不可抓取"
+          description: "Prometheus 已连续 2 分钟抓不到 {{ $labels.instance }}。"
+
+      - alert: Http5xxRateHigh
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5xx 错误率偏高"
+          description: "5xx 请求速率 {{ $value }} 次/秒，持续 5 分钟。"
+
+      - alert: JvmHeapUsageHigh
+        expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM 堆使用率超过 85%"
+          description: "当前堆使用率 {{ $value | humanizePercentage }}。"
