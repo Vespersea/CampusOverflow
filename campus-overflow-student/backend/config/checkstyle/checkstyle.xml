@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  CampusOverflow Checkstyle 规则集（Lab 7 风格门禁）。
+  与 backend/pom.xml 中 maven-checkstyle-plugin 内联配置保持一致；
+  本文件供 IDE（IDEA Checkstyle 插件）导入使用。
+  当前为宽松基线：仅拦截制表符、文件尾换行、星号导入、未使用 import、长整型小写 l。
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+    </module>
+
+    <module name="NewlineAtEndOfFile"/>
+
+    <module name="TreeWalker">
+        <module name="AvoidStarImport"/>
+        <module name="UnusedImports"/>
+        <module name="UpperEll"/>
+    </module>
+</module>
