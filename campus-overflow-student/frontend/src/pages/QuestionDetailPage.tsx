@@ -57,7 +57,8 @@ export function QuestionDetailPage() {
       <article>
         <h1>{q.title}</h1>
         <p className="muted">
-          {q.author.displayName} · {new Date(q.createdAt).toLocaleString('zh-CN')} · {q.viewCount} 次浏览
+          <Link to={`/users/${q.author.id}`}>{q.author.displayName}</Link> ·{' '}
+          {new Date(q.createdAt).toLocaleString('zh-CN')} · {q.viewCount} 次浏览
           {q.course && <> · 课程 {q.course.name}</>}
           {bounty && bounty.status === 'OPEN' && <BountyBadge bounty={bounty} />}
         </p>
@@ -143,9 +144,10 @@ export function QuestionDetailPage() {
             <div className="body">
               <div dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
               <p className="muted">
-                {a.author.displayName}
-                {a.endorsedBy && <span className="endorsed">教师认证 · {a.endorsedBy.displayName}</span>}·{' '}
-                {new Date(a.createdAt).toLocaleString('zh-CN')}
+                <Link to={`/users/${a.author.id}`}>{a.author.displayName}</Link>
+                {a.endorsedBy && (
+                  <span className="endorsed">教师认证 · {a.endorsedBy.displayName}</span>
+                )}· {new Date(a.createdAt).toLocaleString('zh-CN')}
               </p>
               <div className="actions">
                 {q.permissions.canAccept && !q.acceptedAnswerId && (

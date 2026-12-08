@@ -107,6 +107,16 @@ export interface ReputationProfile {
   badges: { code: string; name: string; description: string; awardedAt: string }[];
 }
 
+export interface LedgerEntry {
+  id: number;
+  reason: string;
+  reasonLabel: string;
+  delta: number;
+  refType: string;
+  refId: number;
+  createdAt: string;
+}
+
 export interface Bounty {
   id: number;
   questionId: number;

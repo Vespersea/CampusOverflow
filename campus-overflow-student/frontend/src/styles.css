@@ -425,3 +425,76 @@ article h1 {
     background-position: -200% 0;
   }
 }
+
+/* 个人声誉档案页 */
+.profile-page {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.profile-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+.profile-card h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.profile-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.profile-head h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.profile-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-num {
+  font-size: 22px;
+}
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.badge-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: #fafbfc;
+}
+.badge-card-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.badge-card-desc {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.badge-card-date {
+  font-size: 12px;
+}
+.delta-up {
+  color: var(--accent);
+  font-weight: 600;
+}
+.delta-down {
+  color: var(--danger);
+  font-weight: 600;
+}
