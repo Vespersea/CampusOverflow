@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
-import type { Bounty, QuestionDetail } from '../types';
+import type { Answer, Bounty, QuestionDetail } from '../types';
 import { BountyBadge, BountyDialog } from './BountyDialog';
 
 export function QuestionDetailPage() {
   const { id } = useParams();
   const questionId = Number(id);
+  const navigate = useNavigate();
   const { me } = useAuth();
   const [q, setQ] = useState<QuestionDetail | null>(null);
   const [related, setRelated] = useState<{ id: number; title: string }[]>([]);
@@ -15,6 +16,12 @@ export function QuestionDetailPage() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [bountyOpen, setBountyOpen] = useState(false);
+  const [qEditing, setQEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editBody, setEditBody] = useState('');
+  const [editTags, setEditTags] = useState('');
+  const [editingAnswerId, setEditingAnswerId] = useState<number | null>(null);
+  const [answerDraft, setAnswerDraft] = useState('');
 
   const load = useCallback(() => {
     api
@@ -49,6 +56,46 @@ export function QuestionDetailPage() {
       .catch((e) => setError(e.message));
 
   if (!q) return <p className="muted">{error || '加载中…'}</p>;
+
+  const splitTags = (raw: string) => raw.split(/[,，\s]+/).filter(Boolean);
+
+  const startQEdit = () => {
+    setEditTitle(q.title);
+    setEditBody(q.body);
+    setEditTags(q.tags.join(' '));
+    setQEditing(true);
+  };
+
+  const saveQEdit = () =>
+    act(async () => {
+      await api.editQuestion(q.id, { title: editTitle, body: editBody, tags: splitTags(editTags) });
+      setQEditing(false);
+    });
+
+  const removeQuestion = () => {
+    if (!window.confirm('确定删除这个问题吗？删除后不可恢复。')) return;
+    act(async () => {
+      await api.deleteQuestion(q.id);
+      navigate('/');
+    });
+  };
+
+  const startAnswerEdit = (a: Answer) => {
+    setEditingAnswerId(a.id);
+    setAnswerDraft(a.body);
+  };
+
+  const saveAnswer = () =>
+    act(async () => {
+      if (editingAnswerId == null) return;
+      await api.editAnswer(editingAnswerId, answerDraft);
+      setEditingAnswerId(null);
+    });
+
+  const removeAnswer = (a: Answer) => {
+    if (!window.confirm('确定删除这个回答吗？')) return;
+    act(() => api.deleteAnswer(a.id));
+  };
 
   const canManage = q.permissions.canManage;
 
@@ -96,14 +143,49 @@ export function QuestionDetailPage() {
               onDone={load}
               canComment={!!me}
             />
-            {canManage && (
-              <button
-                className="link"
-                onClick={() => setBountyOpen(true)}
-                disabled={bounty?.status === 'OPEN'}
-              >
-                发起悬赏
-              </button>
+            {qEditing ? (
+              <div className="answer-form">
+                <input
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="标题"
+                />
+                <textarea
+                  rows={8}
+                  value={editBody}
+                  onChange={(e) => setEditBody(e.target.value)}
+                  placeholder="支持 Markdown，代码请使用 ``` 包裹"
+                />
+                <input
+                  value={editTags}
+                  onChange={(e) => setEditTags(e.target.value)}
+                  placeholder="标签，空格或逗号分隔"
+                />
+                <div className="actions">
+                  <button className="primary" onClick={saveQEdit}>
+                    保存修改
+                  </button>
+                  <button onClick={() => setQEditing(false)}>取消</button>
+                </div>
+              </div>
+            ) : (
+              <div className="actions">
+                {q.permissions.canEdit && <button onClick={startQEdit}>编辑问题</button>}
+                {q.permissions.canDelete && (
+                  <button className="danger" onClick={removeQuestion}>
+                    删除问题
+                  </button>
+                )}
+                {canManage && (
+                  <button
+                    className="link"
+                    onClick={() => setBountyOpen(true)}
+                    disabled={bounty?.status === 'OPEN'}
+                  >
+                    发起悬赏
+                  </button>
+                )}
+              </div>
             )}
             {bountyOpen && (
               <BountyDialog
@@ -142,7 +224,24 @@ export function QuestionDetailPage() {
               )}
             </div>
             <div className="body">
-              <div dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
+              {editingAnswerId === a.id ? (
+                <div className="answer-form">
+                  <textarea
+                    rows={8}
+                    value={answerDraft}
+                    onChange={(e) => setAnswerDraft(e.target.value)}
+                    placeholder="支持 Markdown，代码请使用 ``` 包裹"
+                  />
+                  <div className="actions">
+                    <button className="primary" onClick={saveAnswer}>
+                      保存修改
+                    </button>
+                    <button onClick={() => setEditingAnswerId(null)}>取消</button>
+                  </div>
+                </div>
+              ) : (
+                <div dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
+              )}
               <p className="muted">
                 <Link to={`/users/${a.author.id}`}>{a.author.displayName}</Link>
                 {a.endorsedBy && (
@@ -150,6 +249,14 @@ export function QuestionDetailPage() {
                 )}· {new Date(a.createdAt).toLocaleString('zh-CN')}
               </p>
               <div className="actions">
+                {editingAnswerId !== a.id && a.canEdit && (
+                  <button onClick={() => startAnswerEdit(a)}>编辑</button>
+                )}
+                {a.canEdit && (
+                  <button className="danger" onClick={() => removeAnswer(a)}>
+                    删除
+                  </button>
+                )}
                 {q.permissions.canAccept && !q.acceptedAnswerId && (
                   <button onClick={() => act(() => api.accept(q.id, a.id))}>采纳此回答</button>
                 )}

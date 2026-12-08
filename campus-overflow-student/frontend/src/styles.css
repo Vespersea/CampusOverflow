@@ -254,6 +254,11 @@ article h1 {
   gap: 8px;
   margin-top: 8px;
 }
+button.danger {
+  color: #c0392b;
+  border-color: #c0392b;
+  background: #fff;
+}
 .comments {
   border-top: 1px solid var(--line);
   margin-top: 12px;
