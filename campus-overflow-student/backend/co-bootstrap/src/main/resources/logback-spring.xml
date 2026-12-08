@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CampusOverflow 日志配置（Lab4：Logback 结构化日志）。
+  - 控制台始终输出 JSON 结构化日志，字段可被日志平台采集；
+  - dev 环境额外挂一个可读文本 appender，方便本地调试；
+  - prod 环境只保留 JSON 输出。
+  日志级别在 application.yml 的 logging.level 中按 profile 调整，本文件不重复写死。
+-->
+<configuration scan="false">
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="APP_NAME"
+                    source="spring.application.name" defaultValue="campus-overflow"/>
+
+    <!-- JSON 结构化控制台输出：每行一条 JSON，含时间、级别、线程、logger、消息与 MDC -->
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>*</includeMdcKeyName>
+            <customFields>{"app":"${APP_NAME}"}</customFields>
+            <fieldNames>
+                <timestamp>@timestamp</timestamp>
+                <level>level</level>
+                <thread>thread</thread>
+                <logger>logger</logger>
+                <message>message</message>
+            </fieldNames>
+        </encoder>
+    </appender>
+
+    <!-- dev 可读文本控制台（仅本地调试用，prod 不挂载） -->
+    <appender name="PLAIN_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="JSON_CONSOLE"/>
+        <springProfile name="!prod">
+            <appender-ref ref="PLAIN_CONSOLE"/>
+        </springProfile>
+    </root>
+</configuration>
