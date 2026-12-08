@@ -18,6 +18,8 @@ export function ProfilePage() {
 
   const [profile, setProfile] = useState<ReputationProfile | null>(null);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const [ledgerTotal, setLedgerTotal] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -30,8 +32,12 @@ export function ProfilePage() {
         setProfile(p);
         if (me && me.id === targetId) {
           api
-            .reputationLedger(targetId)
-            .then((page) => !cancelled && setLedger(page.items))
+            .reputationLedger(targetId, ledgerPage)
+            .then((page) => {
+              if (cancelled) return;
+              setLedger(page.items);
+              setLedgerTotal(page.total);
+            })
             .catch(() => !cancelled && setLedger([]));
         }
       })
@@ -40,7 +46,10 @@ export function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [targetId, me]);
+  }, [targetId, me, ledgerPage]);
+
+  const ledgerSize = 20;
+  const ledgerPages = Math.max(1, Math.ceil(ledgerTotal / ledgerSize));
 
   if (loading) return <p className="muted">加载中…</p>;
   if (error || !profile) return <p className="error">{error || '用户不存在'}</p>;
@@ -97,6 +106,7 @@ export function ProfilePage() {
           {ledger.length === 0 ? (
             <p className="muted">暂时没有声誉记录。</p>
           ) : (
+            <>
             <table className="board">
               <thead>
                 <tr>
@@ -121,6 +131,26 @@ export function ProfilePage() {
                 ))}
               </tbody>
             </table>
+            {ledgerPages > 1 && (
+              <div className="pager">
+                <button
+                  disabled={ledgerPage <= 1}
+                  onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
+                >
+                  上一页
+                </button>
+                <span className="muted">
+                  第 {ledgerPage} / {ledgerPages} 页
+                </span>
+                <button
+                  disabled={ledgerPage >= ledgerPages}
+                  onClick={() => setLedgerPage((p) => Math.min(ledgerPages, p + 1))}
+                >
+                  下一页
+                </button>
+              </div>
+            )}
+            </>
           )}
         </section>
       )}

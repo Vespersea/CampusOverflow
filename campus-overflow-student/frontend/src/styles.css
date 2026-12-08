@@ -145,6 +145,16 @@ button.link {
   gap: 4px;
   color: var(--muted);
 }
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+}
+.pager button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
 .qlist {
   list-style: none;

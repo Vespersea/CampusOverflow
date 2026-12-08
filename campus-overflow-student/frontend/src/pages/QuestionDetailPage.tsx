@@ -107,7 +107,7 @@ export function QuestionDetailPage() {
           <Link to={`/users/${q.author.id}`}>{q.author.displayName}</Link> ·{' '}
           {new Date(q.createdAt).toLocaleString('zh-CN')} · {q.viewCount} 次浏览
           {q.course && <> · 课程 {q.course.name}</>}
-          {bounty && bounty.status === 'OPEN' && <BountyBadge bounty={bounty} />}
+          {bounty && <BountyBadge bounty={bounty} />}
         </p>
 
         <div className="post">
