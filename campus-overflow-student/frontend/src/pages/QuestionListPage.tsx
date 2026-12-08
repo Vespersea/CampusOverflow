@@ -127,7 +127,8 @@ export function QuestionListPage() {
                       </button>
                     ))}
                     <span className="muted">
-                      {q.author.displayName} · {new Date(q.createdAt).toLocaleString('zh-CN')}
+                      <Link to={`/users/${q.author.id}`}>{q.author.displayName}</Link> ·{' '}
+                      {new Date(q.createdAt).toLocaleString('zh-CN')}
                     </span>
                   </div>
                 </div>

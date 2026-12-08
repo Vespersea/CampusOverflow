@@ -1,6 +1,7 @@
 import type {
   Bounty,
   LeaderboardEntry,
+  LedgerEntry,
   Me,
   Notification,
   Page,
@@ -100,6 +101,8 @@ export const api = {
 
   leaderboard: (period: string) => get<LeaderboardEntry[]>(`/v1/leaderboard?period=${period}`),
   reputation: (userId: number) => get<ReputationProfile>(`/v1/users/${userId}/reputation`),
+  reputationLedger: (userId: number, page = 1) =>
+    get<Page<LedgerEntry>>(`/v1/users/${userId}/reputation/ledger?page=${page}&size=20`),
   bounty: (questionId: number, points: number, days: number) =>
     request<{ id: number }>('POST', `/v1/questions/${questionId}/bounty`, { points, days }),
   bountyLatest: (questionId: number) => get<Bounty>(`/v1/questions/${questionId}/bounty`),
