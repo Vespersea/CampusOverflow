@@ -53,7 +53,7 @@
 
 ## 6. 风格（Style）
 
-- [ ] 后端：四空格缩进、与邻近代码风格一致、无 TODO/调试代码残留、import 无未使用项
+- [ ] 后端：四空格缩进、与邻近代码风格一致、无 TODO/调试代码残留、import 无未使用项；`mvn validate` 通过 Checkstyle 门禁（无未使用 import、星号导入、制表符）
 - [ ] 前端：`npm run lint` 与 `npm run typecheck` 全绿；无 `any` 逃逸；服务端状态与客户端状态区分使用
 - [ ] 表名/实体名使用本上下文前缀（FF-6）；控制器位于 interfaces 层（FF-4）
 - [ ] PR 只包含一个任务的改动（小步提交，禁止夹带无关重构）

@@ -41,12 +41,31 @@ jobs:
       - name: 集成测试
         run: mvn -B -f backend/pom.xml verify -Dsurefire.skip=true
 
+      # 阶段 6：SonarQube 分析（在仓库 Secrets 配置 SONAR_HOST_URL / SONAR_TOKEN 后生效；未配置则跳过）
+      - name: SonarQube 分析
+        working-directory: backend
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_HOST_URL" ]; then
+            echo "SONAR_HOST_URL 未配置，跳过 SonarQube 分析"; exit 0
+          fi
+          mvn -B sonar:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
+
       - name: 归档测试报告
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-reports
           path: "**/target/*-reports/*.xml"
+
+      - name: 归档 JaCoCo 覆盖率报告（HTML）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jacoco-html
+          path: "**/target/site/jacoco/**"
 
   frontend:
     name: 前端构建
