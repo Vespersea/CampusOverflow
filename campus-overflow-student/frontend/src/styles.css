@@ -498,3 +498,6 @@ article h1 {
   color: var(--danger);
   font-weight: 600;
 }
+.notification-unread {
+  font-weight: 600;
+}

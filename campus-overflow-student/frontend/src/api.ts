@@ -86,11 +86,23 @@ export const api = {
   comment: (targetType: 'QUESTION' | 'ANSWER', targetId: number, body: string, parentId?: number) =>
     request<{ id: number }>('POST', '/v1/comments', { targetType, targetId, body, parentId }),
 
-  search: (q: string, params: { tag?: string; sort?: string; unanswered?: boolean; page?: number } = {}) => {
+  search: (
+    q: string,
+    params: {
+      tag?: string;
+      sort?: string;
+      unanswered?: boolean;
+      bounty?: boolean;
+      courseId?: number;
+      page?: number;
+    } = {},
+  ) => {
     const search = new URLSearchParams({ q, page: String(params.page ?? 1) });
     if (params.tag) search.set('tag', params.tag);
     if (params.sort) search.set('sort', params.sort);
     if (params.unanswered) search.set('unanswered', 'true');
+    if (params.bounty) search.set('bounty', 'true');
+    if (params.courseId) search.set('courseId', String(params.courseId));
     return get<Page<SearchResult>>(`/v1/search/questions?${search}`);
   },
   related: (questionId: number) =>
@@ -109,5 +121,6 @@ export const api = {
 
   notifications: () => get<Page<Notification>>('/v1/notifications'),
   unreadCount: () => get<{ count: number }>('/v1/notifications/unread-count'),
+  readNotification: (id: number) => request<void>('POST', `/v1/notifications/${id}/read`),
   readAll: () => request<{ updated: number }>('POST', '/v1/notifications/read-all', {}),
 };

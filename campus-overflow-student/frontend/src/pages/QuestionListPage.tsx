@@ -12,6 +12,8 @@ export function QuestionListPage() {
   const [activeTag, setActiveTag] = useState<string | undefined>();
   const [sort, setSort] = useState('newest');
   const [unanswered, setUnanswered] = useState(false);
+  const [courseId, setCourseId] = useState('');
+  const [bountyOnly, setBountyOnly] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -23,10 +25,12 @@ export function QuestionListPage() {
   }, []);
 
   const load = useCallback(() => {
-    const searching = keyword.trim() !== '' || activeTag || unanswered || sort !== 'newest';
+    const searching =
+      keyword.trim() !== '' || activeTag || unanswered || sort !== 'newest' || courseId !== '' || bountyOnly;
+    const course = courseId ? Number(courseId) : undefined;
     const promise = searching
-      ? api.search(keyword.trim(), { tag: activeTag, sort, unanswered })
-      : api.questions(1);
+      ? api.search(keyword.trim(), { tag: activeTag, sort, unanswered, bounty: bountyOnly, courseId: course })
+      : api.questions(1, course);
     promise
       .then((r) => {
         setData(r);
@@ -34,7 +38,7 @@ export function QuestionListPage() {
       })
       .catch((e) => setError(e instanceof Error ? e.message : '加载失败'))
       .finally(() => setLoading(false));
-  }, [keyword, activeTag, sort, unanswered]);
+  }, [keyword, activeTag, sort, unanswered, courseId, bountyOnly]);
 
   useEffect(() => {
     load();
@@ -55,9 +59,21 @@ export function QuestionListPage() {
             <option value="hot">得分最高</option>
             <option value="relevance">相关度</option>
           </select>
+          <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            <option value="">全部课程</option>
+            {me?.courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} {c.name}
+              </option>
+            ))}
+          </select>
           <label className="check">
             <input type="checkbox" checked={unanswered} onChange={(e) => setUnanswered(e.target.checked)} />
             仅看未回答
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={bountyOnly} onChange={(e) => setBountyOnly(e.target.checked)} />
+            仅看有悬赏
           </label>
           {me && (
             <Link className="primary" to="/ask">
