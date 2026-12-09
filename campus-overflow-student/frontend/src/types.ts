@@ -25,6 +25,31 @@ export interface Me {
   courses: { id: number; code: string; name: string; term: string; teacherName: string }[];
 }
 
+export interface Course {
+  id: number;
+  code: string;
+  name: string;
+  term: string;
+  teacherId: number;
+  teacherName: string;
+  myRole?: string | null;
+}
+export interface CourseMember {
+  userId: number;
+  displayName: string;
+  role: string;
+}
+export interface AdminUser {
+  id: number;
+  maskedUsername: string;
+  displayName: string;
+  role: Role;
+  verified: boolean;
+  college?: string;
+  className?: string;
+  createdAt: string;
+}
+
 export interface QuestionSummary {
   id: number;
   title: string;
