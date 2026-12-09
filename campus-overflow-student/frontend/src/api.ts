@@ -1,11 +1,15 @@
 import type {
+  AdminUser,
   Bounty,
+  Course,
+  CourseMember,
   LeaderboardEntry,
   LedgerEntry,
   Me,
   Notification,
   Page,
   QuestionDetail,
+  Role,
   QuestionSummary,
   ReputationProfile,
   SearchResult,
@@ -126,8 +130,32 @@ export const api = {
     request<{ id: number }>('POST', `/v1/questions/${questionId}/bounty`, { points, days }),
   bountyLatest: (questionId: number) => get<Bounty>(`/v1/questions/${questionId}/bounty`),
 
-  notifications: () => get<Page<Notification>>('/v1/notifications'),
+  notifications: (page = 1) =>
+    get<Page<Notification>>(`/v1/notifications?page=${page}&size=20`),
   unreadCount: () => get<{ count: number }>('/v1/notifications/unread-count'),
   readNotification: (id: number) => request<void>('POST', `/v1/notifications/${id}/read`),
   readAll: () => request<{ updated: number }>('POST', '/v1/notifications/read-all', {}),
+
+  courses: () => get<Course[]>('/v1/courses'),
+  myCourses: () => get<Course[]>('/v1/courses/mine'),
+  createCourse: (body: { code: string; name: string; term: string }) =>
+    request<{ id: number }>('POST', '/v1/courses', body),
+  joinCourse: (courseId: number) => request<void>('POST', `/v1/courses/${courseId}/join`),
+  courseMembers: (courseId: number) => get<CourseMember[]>(`/v1/courses/${courseId}/members`),
+  assignCourseRole: (courseId: number, userId: number, role: string) =>
+    request<void>('PUT', `/v1/courses/${courseId}/members/${userId}`, { role }),
+
+  adminUsers: (verified: boolean, page = 1) =>
+    get<Page<AdminUser>>(`/v1/admin/users?verified=${verified}&page=${page}&size=20`),
+  verifyUser: (userId: number) => request<void>('POST', `/v1/admin/users/${userId}/verify`),
+  createStaff: (body: {
+    username: string;
+    displayName: string;
+    email: string;
+    password: string;
+    role: Role;
+    college?: string;
+  }) => request<{ id: number }>('POST', '/v1/admin/users', body),
+  changeRole: (userId: number, role: Role) =>
+    request<void>('PUT', `/v1/admin/users/${userId}/role`, { role }),
 };
