@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import type { AdminUser, Role } from '../types';
+import type { AdminUser, ReputationMismatch, Role } from '../types';
 
 const ROLE_LABEL: Record<Role, string> = {
   STUDENT: '学生',
@@ -13,6 +13,7 @@ const ROLE_OPTIONS: Role[] = ['STUDENT', 'TA', 'TEACHER', 'ADMIN'];
 export function AdminPage() {
   const [verified, setVerified] = useState(false);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [mismatches, setMismatches] = useState<ReputationMismatch[]>([]);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({
@@ -25,11 +26,16 @@ export function AdminPage() {
   });
 
   const load = useCallback(
-    () =>
+    () => {
       api
         .adminUsers(verified)
         .then((p) => setUsers(p.items))
-        .catch((e) => setError(e.message)),
+        .catch((e) => setError(e.message));
+      api
+        .adminReconciliation()
+        .then((list) => setMismatches(list))
+        .catch((e) => setError(e.message));
+    },
     [verified],
   );
 
@@ -157,6 +163,33 @@ export function AdminPage() {
           {users.length === 0 && (
             <tr>
               <td className="muted">暂无用户。</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      <h2>声誉对账</h2>
+      <table className="board">
+        <thead>
+          <tr>
+            <th>用户 ID</th>
+            <th>账户声誉</th>
+            <th>流水合计</th>
+            <th>差额</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mismatches.map((m) => (
+            <tr key={m.userId}>
+              <td>{m.userId}</td>
+              <td>{m.accountReputation}</td>
+              <td>{m.ledgerSum}</td>
+              <td>{m.ledgerSum - m.accountReputation}</td>
+            </tr>
+          ))}
+          {mismatches.length === 0 && (
+            <tr>
+              <td className="muted">声誉与流水一致，无差异。</td>
             </tr>
           )}
         </tbody>

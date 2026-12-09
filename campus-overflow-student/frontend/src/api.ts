@@ -11,6 +11,7 @@ import type {
   QuestionDetail,
   Role,
   QuestionSummary,
+  ReputationMismatch,
   ReputationProfile,
   SearchResult,
 } from './types';
@@ -158,4 +159,5 @@ export const api = {
   }) => request<{ id: number }>('POST', '/v1/admin/users', body),
   changeRole: (userId: number, role: Role) =>
     request<void>('PUT', `/v1/admin/users/${userId}/role`, { role }),
+  adminReconciliation: () => get<ReputationMismatch[]>('/v1/admin/reputation/reconciliation'),
 };

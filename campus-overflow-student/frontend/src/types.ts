@@ -49,6 +49,11 @@ export interface AdminUser {
   className?: string;
   createdAt: string;
 }
+export interface ReputationMismatch {
+  userId: number;
+  accountReputation: number;
+  ledgerSum: number;
+}
 
 export interface QuestionSummary {
   id: number;
