@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
-import type { Page, QuestionSummary, SearchResult } from '../types';
+import type { Course, Page, QuestionSummary, SearchResult } from '../types';
 
 export function QuestionListPage() {
   const { me } = useAuth();
@@ -15,6 +15,7 @@ export function QuestionListPage() {
   const [courseId, setCourseId] = useState('');
   const [bountyOnly, setBountyOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -22,6 +23,11 @@ export function QuestionListPage() {
     api
       .popularTags()
       .then(setTags)
+      .catch(() => undefined);
+    // 课程筛选下拉直接拉取最新的“我的课程”，避免沿用登录快照导致后加入/后创建的课程选不到
+    api
+      .myCourses()
+      .then(setCourses)
       .catch(() => undefined);
   }, []);
 
@@ -80,7 +86,7 @@ export function QuestionListPage() {
             }}
           >
             <option value="">全部课程</option>
-            {me?.courses.map((c) => (
+            {courses.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.code} {c.name}
               </option>
