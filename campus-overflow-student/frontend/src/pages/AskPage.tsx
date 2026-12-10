@@ -1,16 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
-import { useAuth } from '../auth';
+import type { Course } from '../types';
 
 export function AskPage() {
-  const { me } = useAuth();
   const navigate = useNavigate();
+  const [courses, setCourses] = useState<Course[]>([]);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [tags, setTags] = useState('');
   const [courseId, setCourseId] = useState<string>('');
   const [error, setError] = useState('');
+
+  // 课程选项直接拉取最新的“我的课程”，避免沿用登录快照导致刚加入的课程选不到
+  useEffect(() => {
+    api
+      .myCourses()
+      .then(setCourses)
+      .catch(() => undefined);
+  }, []);
 
   const submit = async () => {
     try {
@@ -41,7 +49,11 @@ export function AskPage() {
       <label>所属课程（可选）
         <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
           <option value="">不关联课程</option>
-          {me?.courses.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}
+          {courses.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.code} {c.name}
+            </option>
+          ))}
         </select>
       </label>
       {error && <p className="error">{error}</p>}

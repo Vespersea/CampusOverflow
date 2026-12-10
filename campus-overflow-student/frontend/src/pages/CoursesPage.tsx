@@ -11,7 +11,7 @@ const COURSE_ROLE_LABEL: Record<string, string> = {
 const COURSE_ROLE_OPTIONS = ['STUDENT', 'TA', 'TEACHER'];
 
 export function CoursesPage() {
-  const { me } = useAuth();
+  const { me, refresh } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [membersByCourse, setMembersByCourse] = useState<Record<number, CourseMember[]>>({});
   const [openId, setOpenId] = useState<number | null>(null);
@@ -47,6 +47,7 @@ export function CoursesPage() {
     api
       .joinCourse(courseId)
       .then(load)
+      .then(() => refresh())
       .catch((e) => setError(e.message));
 
   const assignRole = (courseId: number, userId: number, role: string) =>
@@ -57,6 +58,7 @@ export function CoursesPage() {
           setMembersByCourse((m) => ({ ...m, [courseId]: members })),
         ),
       )
+      .then(() => refresh())
       .catch((e) => setError(e.message));
 
   const createCourse = () =>
